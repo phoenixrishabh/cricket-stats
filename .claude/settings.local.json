@@ -11,7 +11,8 @@
       "Bash(git add:*)",
       "Bash(git commit -m \"$\\(cat <<''EOF''\nAdd initial cricket bowling statistics visualization\n\n- Interactive scatter plot showing bowling average vs strike rate\n- Players colored by country \\(filtered out regional tags like Asia/ICC\\)\n- Bubble size represents total wickets\n- Top 10 bowlers ranked by composite score \\(avg + SR\\)\n- Built with pandas and plotly for interactivity\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
       "Bash(git ls-tree:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(/Users/rishabhshukla/Desktop/my_projects/cricket_stats/create_csv.py << 'SCRIPT'\n# Script to parse all the bowling data and create CSV\nimport csv\n\n# This will parse all the data you provided and create the CSV\n# I'll need you to paste all the bowling data rows into a text file first\n\nprint\\(\"Creating comprehensive bowling dataset...\"\\)\nprint\\(\"This script will help convert your data to CSV format\"\\)\nprint\\(\"\\\\nPlease save all your bowling data to: bowling_data_raw.txt\"\\)\nprint\\(\"Format: Player|Span|Mat|Inns|Balls|Runs|Wkts|BBI|BBM|Ave|Econ|SR|5|10\"\\)\nSCRIPT)"
     ]
   },
   "enableAllProjectMcpServers": true,
