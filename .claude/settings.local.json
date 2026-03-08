@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(pip3 install:*)",
+      "Bash(source:*)",
+      "Bash(pip install:*)",
+      "Bash(python:*)",
+      "Bash(open:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nAdd initial cricket bowling statistics visualization\n\n- Interactive scatter plot showing bowling average vs strike rate\n- Players colored by country \\(filtered out regional tags like Asia/ICC\\)\n- Bubble size represents total wickets\n- Top 10 bowlers ranked by composite score \\(avg + SR\\)\n- Built with pandas and plotly for interactivity\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git ls-tree:*)",
+      "Bash(git commit:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "excalidraw"
+  ]
+}

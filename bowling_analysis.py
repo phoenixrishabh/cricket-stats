@@ -179,15 +179,21 @@ df = pd.DataFrame(rows)
 # Filter to bowlers with at least 250 wickets for clearer visualization
 df_filtered = df[df['Wickets'] >= 250].copy()
 
-# Create a performance score (lower is better)
-# Normalize the metrics and create a composite score
-df_filtered['Performance_Score'] = (df_filtered['Average'] + df_filtered['Strike_Rate']) / 2
+# Create a comprehensive performance score based on efficiency metrics only
+# Lower average, strike rate, and economy are better (format-agnostic metrics)
+
+# Composite efficiency score (lower is better)
+df_filtered['Performance_Score'] = (
+    df_filtered['Average'] * 0.35 +      # 35% weight - runs per wicket
+    df_filtered['Strike_Rate'] * 0.35 +  # 35% weight - balls per wicket
+    df_filtered['Economy'] * 10 * 0.30   # 30% weight - runs per over (scaled up)
+)
 
 # Country color mapping
 country_colors = {
     'AUS': '#FFD700',
     'ENG': '#0066CC',
-    'IND': '#0099FF',
+    'IND': '#FF6600',
     'PAK': '#00CC66',
     'SL': '#0000FF',
     'SA': '#006633',
@@ -195,40 +201,38 @@ country_colors = {
     'NZ': '#000000',
     'BAN': '#006633',
     'AFG': '#CC0000',
-    'Asia': '#FF9900',
-    'ICC': '#666666',
-    'Afr': '#CC9900',
-    'World': '#999999',
-    'NEP': '#FF0000'
+    'NEP': '#FF0099',
+    'ZIM': '#CC6600'
 }
 
-# Create interactive scatter plot
+# Create interactive scatter plot with Country as color for legend-based filtering
 fig = px.scatter(
     df_filtered,
     x='Strike_Rate',
     y='Average',
     size='Wickets',
-    color='Country',
+    color='Country',  # Use country for color - creates interactive legend
     hover_data={
         'Player': True,
+        'Country': True,
         'Wickets': True,
         'Average': ':.2f',
         'Strike_Rate': ':.1f',
         'Economy': ':.2f',
         'Five_Wickets': True,
         'Ten_Wickets': True,
-        'Span': True,
-        'Country': True
+        'Performance_Score': ':.2f',
+        'Span': True
     },
     text='Player',
-    title='<b>Best Bowlers of All Time Analysis</b><br><sub>Lower Average & Strike Rate = Better Performance</sub>',
+    title='<b>Best Bowlers of All Time - Multi-Metric Analysis</b><br><sub>Click legend to filter | Double-click to isolate | Lower Avg + SR = Better</sub>',
     labels={
         'Strike_Rate': 'Bowling Strike Rate (balls per wicket)',
         'Average': 'Bowling Average (runs per wicket)',
         'Wickets': 'Total Wickets'
     },
     color_discrete_map=country_colors,
-    size_max=30
+    size_max=35
 )
 
 # Update layout for better appearance
@@ -267,32 +271,29 @@ fig.update_layout(
         range=[15, 45]  # Adjusted range for better visualization
     ),
     legend=dict(
-        title=dict(text='Country', font=dict(size=14)),
-        bgcolor='rgba(255,255,255,0.8)',
+        title=dict(text='<b>Country</b><br><span style="font-size:10px">Click to hide/show<br>Double-click to isolate</span>',
+                   font=dict(size=13)),
+        bgcolor='rgba(255,255,255,0.9)',
         bordercolor='lightgray',
-        borderwidth=1
+        borderwidth=2,
+        x=1.02,
+        y=1,
+        xanchor='left',
+        yanchor='top',
+        itemsizing='constant'
     ),
     hovermode='closest',
     height=800,
     width=1400
 )
 
-# Add a diagonal line to show the best performance zone
+# Add shaded elite zone (bottom-left corner) without text label
 fig.add_shape(
-    type='line',
-    x0=15, y0=15, x1=90, y1=45,
-    line=dict(color='rgba(255,0,0,0.2)', width=2, dash='dash')
-)
-
-# Add annotation for best performers zone
-fig.add_annotation(
-    x=25, y=18,
-    text="Elite Zone ⭐",
-    showarrow=False,
-    font=dict(size=14, color='red', family='Arial Black'),
-    bgcolor='rgba(255,255,255,0.8)',
-    bordercolor='red',
-    borderwidth=2
+    type='rect',
+    x0=15, y0=15, x1=35, y1=23,
+    fillcolor='rgba(0, 200, 0, 0.08)',  # Light green, very transparent
+    line=dict(color='rgba(0, 150, 0, 0.3)', width=1, dash='dot'),
+    layer='below'
 )
 
 # Show the plot
@@ -302,18 +303,92 @@ fig.show()
 fig.write_html('bowling_analysis_interactive.html')
 print("\n✅ Interactive plot saved as 'bowling_analysis_interactive.html'")
 
-# Identify top performers (lowest average + strike rate combination)
-df_top10 = df_filtered.nsmallest(10, 'Performance_Score')
+# Identify top performers based on comprehensive performance score
+df_top30 = df_filtered.nsmallest(30, 'Performance_Score')
 
-print("\n" + "="*80)
-print("🏆 TOP 10 BEST PERFORMING BOWLERS (Based on Average + Strike Rate)")
-print("="*80)
-print(f"{'Rank':<6}{'Player':<30}{'Country':<10}{'Avg':<8}{'SR':<8}{'Wkts':<8}{'Score':<8}")
-print("-"*80)
+print("\n" + "="*100)
+print("🏆 TOP 30 BEST PERFORMING BOWLERS (Comprehensive Multi-Metric Analysis)")
+print("="*100)
+print(f"{'Rank':<6}{'Player':<25}{'Ctry':<6}{'Wkts':<6}{'Avg':<7}{'SR':<7}{'Econ':<7}{'5w':<5}{'10w':<5}{'Score':<8}")
+print("-"*100)
 
-for idx, (_, row) in enumerate(df_top10.iterrows(), 1):
-    print(f"{idx:<6}{row['Player']:<30}{row['Country']:<10}{row['Average']:<8.2f}{row['Strike_Rate']:<8.1f}{row['Wickets']:<8}{row['Performance_Score']:<8.2f}")
+for idx, (_, row) in enumerate(df_top30.iterrows(), 1):
+    print(f"{idx:<6}{row['Player']:<25}{row['Country']:<6}{row['Wickets']:<6}{row['Average']:<7.2f}{row['Strike_Rate']:<7.1f}{row['Economy']:<7.2f}{row['Five_Wickets']:<5}{row['Ten_Wickets']:<5}{row['Performance_Score']:<8.2f}")
 
-print("="*80)
-print("\n💡 The best bowlers are in the BOTTOM-LEFT corner of the graph")
-print("   (Low Average + Low Strike Rate = More effective bowling)")
+print("="*100)
+
+# Country distribution in top 30
+print("\n" + "="*60)
+print("🌍 COUNTRY DISTRIBUTION IN TOP 30")
+print("="*60)
+country_counts = df_top30['Country'].value_counts().sort_values(ascending=False)
+for country, count in country_counts.items():
+    percentage = (count / 30) * 100
+    print(f"{country:<6}: {count:>2} bowlers ({percentage:>5.1f}%)")
+print("="*60)
+
+print("\n📊 SCORING METHODOLOGY (Format-Agnostic Efficiency Metrics):")
+print("   • Bowling Average (35%): Runs conceded per wicket")
+print("   • Strike Rate (35%): Balls bowled per wicket")
+print("   • Economy Rate (30%): Runs conceded per over")
+print("   • Lower score = Better overall bowling efficiency")
+print("   • NOTE: Wicket hauls excluded (format-dependent)")
+print("\n💡 VISUALIZATION GUIDE:")
+print("   • Bottom-Left corner = Low Avg + Low SR (most efficient)")
+print("   • Green bubbles = Low economy rate (tight bowling)")
+print("   • Larger bubbles = More total wickets")
+print("   • Best bowlers = Bottom-left position + Green color + Large size")
+
+# Generate markdown output
+print("\n" + "="*60)
+print("📝 Generating markdown file...")
+print("="*60)
+
+with open('top_30_bowlers.md', 'w') as f:
+    f.write("# 🏆 Top 30 Best Performing Bowlers of All Time\n\n")
+    f.write("*Based on comprehensive efficiency metrics: Bowling Average, Strike Rate, and Economy Rate*\n\n")
+    f.write("---\n\n")
+
+    f.write("## 📊 Complete Rankings\n\n")
+    f.write("| Rank | Player | Country | Span | Matches | Wickets | Avg | SR | Econ | 5w | 10w | Score |\n")
+    f.write("|------|--------|---------|------|---------|---------|-----|-------|------|-------|-------|-------|\n")
+
+    for idx, (_, row) in enumerate(df_top30.iterrows(), 1):
+        f.write(f"| {idx} | {row['Player']} | {row['Country']} | {row['Span']} | {row['Matches']} | "
+                f"{row['Wickets']} | {row['Average']:.2f} | {row['Strike_Rate']:.1f} | "
+                f"{row['Economy']:.2f} | {row['Five_Wickets']} | {row['Ten_Wickets']} | {row['Performance_Score']:.2f} |\n")
+
+    f.write("\n---\n\n")
+    f.write("## 🌍 Country Distribution in Top 30\n\n")
+    f.write("| Country | Count | Percentage |\n")
+    f.write("|---------|-------|------------|\n")
+
+    for country, count in country_counts.items():
+        percentage = (count / 30) * 100
+        f.write(f"| {country} | {count} | {percentage:.1f}% |\n")
+
+    f.write("\n---\n\n")
+    f.write("## 📈 Top 5 Breakdown\n\n")
+
+    for idx, (_, row) in enumerate(df_top30.head(5).iterrows(), 1):
+        f.write(f"### {idx}. {row['Player']} ({row['Country']})\n\n")
+        f.write(f"- **Career Span**: {row['Span']}\n")
+        f.write(f"- **Matches**: {row['Matches']}\n")
+        f.write(f"- **Total Wickets**: {row['Wickets']}\n")
+        f.write(f"- **Bowling Average**: {row['Average']:.2f} runs/wicket\n")
+        f.write(f"- **Strike Rate**: {row['Strike_Rate']:.1f} balls/wicket\n")
+        f.write(f"- **Economy Rate**: {row['Economy']:.2f} runs/over\n")
+        f.write(f"- **Five-wicket hauls**: {row['Five_Wickets']}\n")
+        f.write(f"- **Ten-wicket hauls**: {row['Ten_Wickets']}\n")
+        f.write(f"- **Performance Score**: {row['Performance_Score']:.2f}\n\n")
+
+    f.write("---\n\n")
+    f.write("## 📊 Methodology\n\n")
+    f.write("**Performance Score** is calculated using format-agnostic efficiency metrics:\n\n")
+    f.write("- **Bowling Average (35%)**: Runs conceded per wicket - measures effectiveness\n")
+    f.write("- **Strike Rate (35%)**: Balls bowled per wicket - measures frequency of breakthroughs\n")
+    f.write("- **Economy Rate (30%)**: Runs conceded per over - measures control\n\n")
+    f.write("**Lower score = Better overall bowling efficiency**\n\n")
+    f.write("*Note: Wicket hauls (5w/10w) are shown for context but not included in scoring as they are format-dependent (Test vs T20/ODI)*\n")
+
+print("✅ Markdown file saved as 'top_30_bowlers.md'")
